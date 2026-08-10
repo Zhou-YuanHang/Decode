@@ -95,14 +95,23 @@ class DecoderGUI:
                 command=self._on_type_changed
             ).pack(side="left", padx=10)
 
-        # 递归选项
+        # 递归选项 + 排除文件夹
+        recurse_subframe = ttk.Frame(options_frame)
+        recurse_subframe.pack(fill="x", pady=(5, 0))
+
         self.recursive_var = tk.IntVar(value=1)
         ttk.Checkbutton(
-            options_frame,
+            recurse_subframe,
             text="包含子文件夹",
             variable=self.recursive_var,
             command=self._on_recursive_changed
-        ).pack(anchor="w", padx=5, pady=(5, 0))
+        ).pack(side="left", padx=5)
+
+        ttk.Label(recurse_subframe, text="排除文件夹:").pack(side="left", padx=(15, 5))
+        self.exclude_var = tk.StringVar()
+        self.exclude_entry = ttk.Entry(recurse_subframe, textvariable=self.exclude_var, width=30)
+        self.exclude_entry.pack(side="left", padx=2)
+        self.exclude_entry.bind("<KeyRelease>", lambda e: self._update_file_list())
 
         # 文件信息区域
         info_frame = ttk.LabelFrame(main, text="文件信息", padding="10")
@@ -253,7 +262,10 @@ class DecoderGUI:
 
             if recursive:
                 # 递归扫描所有子文件夹
+                excluded = self._get_excluded_folders()
                 for root, dirs, files in os.walk(self.current_folder):
+                    # 剪枝：跳过排除的文件夹（就地修改 dirs 列表）
+                    dirs[:] = [d for d in dirs if d not in excluded]
                     for file in files:
                         # 跳过文件名本身含 _decode 的文件（已解密产物）
                         base = os.path.splitext(file)[0]
@@ -314,7 +326,10 @@ class DecoderGUI:
             return
 
         if recursive:
+            excluded = self._get_excluded_folders()
             for root, dirs, files in os.walk(self.current_folder):
+                # 剪枝：跳过排除的文件夹
+                dirs[:] = [d for d in dirs if d not in excluded]
                 # 扫描 Decode 文件夹
                 for d in dirs:
                     if d == "Decode":
@@ -817,6 +832,13 @@ class DecoderGUI:
         has_content = bool(self.source_files or self.decode_files or self.decode_folders
                            or any(os.path.splitext(f)[0].endswith("_decode") for f in self.decrypted_files))
         self.clean_all_btn.config(state="normal" if has_content else "disabled")
+
+    def _get_excluded_folders(self):
+        """解析排除文件夹输入框，返回文件夹名称集合"""
+        text = self.exclude_var.get().strip() if hasattr(self, 'exclude_var') else ""
+        if not text:
+            return set()
+        return {name.strip() for name in text.split(",") if name.strip()}
 
     def _log(self, msg):
         self.log_text.config(state="normal")
