@@ -1,5 +1,19 @@
 # 更新日志
 
+## [v1.10] - 2026-12-23
+
+### 新增
+
+- 新增 Word `.doc`（Word 97-2003 二进制格式）解密支持
+  - `.doc` 是 OLE2 复合文档而非 ZIP 容器，不走 `BaseDecoder` 的解压-重打包流程
+  - 复用 `source_decoder.decrypt_source` 字节流拷贝逻辑，别名 `decrypt_doc`
+  - 输出：`Decode/<文件名>/<原名>.doc` 子文件夹副本 + 同目录 `xxx_decode.doc`
+  - GUI 类型筛选自动多出 `.doc` 勾选项
+
+### 文档
+
+- README 同步补充 `.doc`、`.py`、`.txt` 支持说明
+
 ## [v1.9] - 2026-05-08
 
 ### 新增

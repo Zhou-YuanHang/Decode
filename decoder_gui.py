@@ -34,6 +34,7 @@ class DecoderGUI:
             '.slx': ('slx_decoder', 'decrypt_slx'),
             '.xlsx': ('xlsx_decoder', 'decrypt_xlsx'),
             '.docx': ('docx_decoder', 'decrypt_docx'),
+            '.doc': ('source_decoder', 'decrypt_doc'),
             '.m': ('m_decoder', 'decrypt_m'),
             '.sldd': ('sldd_decoder', 'decrypt_sldd'),
             '.c': ('source_decoder', 'decrypt_c'),

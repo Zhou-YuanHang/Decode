@@ -5,7 +5,7 @@
 ## 功能特性
 
 - **拖放支持**：直接拖入文件或文件夹进行解密
-- **多格式支持**：目前支持 .slx、.xlsx、.docx、.m、.sldd、.c、.h 格式
+- **多格式支持**：目前支持 .slx、.xlsx、.docx、.doc、.m、.sldd、.c、.h、.py、.txt 格式
 - **类型筛选**：通过复选框选择要解密的文件类型
 - **递归扫描**：可选是否包含子文件夹
 - **批量处理**：一键解密所有符合条件的文件
@@ -39,7 +39,7 @@ python build_exe.py
 
 ### 选择选项
 
-- **文件类型**：勾选要解密的文件扩展名（全部、.slx、.xlsx、.docx、.m、.sldd、.c、.h）
+- **文件类型**：勾选要解密的文件扩展名（全部、.slx、.xlsx、.docx、.doc、.m、.sldd、.c、.h、.py、.txt）
 - **包含子文件夹**：勾选则递归扫描所有子目录
 
 ### 执行解密
@@ -63,14 +63,16 @@ python build_exe.py
 2. **解压内容**：使用 `zipfile` + `io.BytesIO` 在内存中解压到工作目录 `Decode/<文件名>/`
 3. **重新打包**：将解压后的内容重新压缩为 `<原文件名>_decode.<扩展名>`
 
-### C/C++ 源码文件（.c、.h）
+### 文本 / 源码 / 旧版 Word 文件（.c、.h、.py、.txt、.doc）
 
 1. **读取字节流**：使用 PowerShell `ReadAllBytes` 读取原始字节流
-2. **独立解密**：C 和 H 独立解密，互不影响
+2. **独立解密**：各文件独立解密，互不影响
 3. **字节流复制**：直接复制字节流到 `Decode/<文件名>/` 子文件夹
-4. **入口文件副本**：入口文件的解密副本会以 `xxx_decode.c/h` 命名输出到同目录
+4. **入口文件副本**：入口文件的解密副本会以 `xxx_decode.c/h/py/txt/doc` 命名输出到同目录
 
-解密后同目录会保留 `xxx_decode.c/h` 入口文件，全部内容在 `Decode/<文件名>/` 子文件夹中。
+`.doc`（Word 97-2003）是 OLE2 复合文档，不是 ZIP 容器，因此不能走 `BaseDecoder` 的解压-重打包流程，而与 `.txt` 一样按纯字节流复制。
+
+解密后同目录会保留 `xxx_decode.c/h/py/txt/doc` 入口文件，全部内容在 `Decode/<文件名>/` 子文件夹中。
 
 ### MATLAB .m 文件
 
@@ -107,7 +109,7 @@ YS_Decode/
 ├── xlsx_decoder.py      # XLSX 解密器
 ├── docx_decoder.py      # DOCX 解密器
 ├── sldd_decoder.py      # SLDD 解密器（Simulink 数据字典）
-├── source_decoder.py    # 源码（.c/.h）解密器
+├── source_decoder.py    # 源码/文本/文档（.c/.h/.py/.txt/.doc）解密器
 ├── m_decoder.py         # MATLAB .m 解密器
 ├── decoder_gui.py       # GUI 主程序
 ├── build_exe.py         # PyInstaller 打包脚本

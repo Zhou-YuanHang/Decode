@@ -1,5 +1,5 @@
 """
-文本/源码文件解密器 (.c, .h, .py, .txt)
+文本/源码/文档文件解密器 (.c, .h, .py, .txt, .doc)
 原理：使用 PowerShell ReadAllBytes 读取加密文件
 输出：
   1. Decode/<文件名>/ 子文件夹 - 存放解密后的文件
@@ -26,7 +26,7 @@ def _ensure_unique_path(output_path: str) -> str:
 
 def decrypt_source(input_path: str, output_path: str = None) -> list:
     """
-    解密文本/源码文件 (.c / .h / .py / .txt)
+    解密非 ZIP 容器类文件 (.c / .h / .py / .txt / .doc)
 
     输出：
       1. Decode/<文件名>/ 子文件夹 - 存放解密后的文件
@@ -69,13 +69,14 @@ def decrypt_source(input_path: str, output_path: str = None) -> list:
 decrypt_c = decrypt_source
 decrypt_py = decrypt_source
 decrypt_txt = decrypt_source
+decrypt_doc = decrypt_source
 
 
 if __name__ == "__main__":
     import sys
 
     if len(sys.argv) < 2:
-        print("用法: python source_decoder.py <path_to_file.c 或 .h>")
+        print("用法: python source_decoder.py <path_to_file.c 或 .h 或 .doc>")
         print("示例: python source_decoder.py main.c")
         sys.exit(1)
 
